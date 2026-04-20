@@ -1,0 +1,9 @@
+Q1: FDB separates the TSM and SS in order to make the system easier to scale and recover. The TMS handles things like version conflicts and commits, which ensure safe operations and recovery. Since the SS only handles data storage and reads, it makes it easier to scale how much data FDB can store. 
+
+Q2: The resolver handles any read-write conflicts that occur. This happens before a transaction is accepted so that if a read has been modified by anything else, the resolver will reject the current transaction and make the client redo the transaction to ensure safety. 
+
+Q3: The read version ensures that all reads from the database in a transaction are taken from the same point in time. This guarantees FDB’s consistency because the transaction is determined from a single snapshot of the database before later being assigned a commit number (because other transactions could be occurring at the same time).
+
+Q4: Snapshot reads don’t have conflict detection at all. This means that transactions that use snapshot reads rarely have to be retried by the client. While snapshot reads shouldn’t be used when consistency of the data is important, they can be used for things like constant monitoring of the data where efficiency is prioritized over complete consistency of the data.
+
+Q5: FDB’s recovery is “cheap” because the StorageServers constantly keep applying changes to their data during normal operation. While LogServers are responsible for keeping track of recent changes that haven’t been propagated to the StorageServers, the StorageServers still keep a very up to date version of the database. This means that recovery of the system just involves figuring out the most recent change that was propogated to the StorageServers database rather than having to redo a ton of operations to reconstruct the database from scratch.
